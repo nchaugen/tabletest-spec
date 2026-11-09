@@ -1,0 +1,9 @@
+[
+  {
+    "name": "One column for each parameter",
+    "rule": "header-and-data-rows",
+    "input": ["Year | Leap?", "2004 | true"],
+    "parameters": ["value", "value"],
+    "expect": {"cases": [{"name": null, "arguments": ["2004", "true"]}]}
+  }
+]

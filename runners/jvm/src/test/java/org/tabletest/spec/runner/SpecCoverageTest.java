@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -31,9 +32,12 @@ class SpecCoverageTest {
     }
 
     private static Set<String> fixtureRules() {
-        return FixtureFiles.all().stream()
-            .flatMap(file -> FixtureFiles.casesOf(file).stream())
-            .map(ParseFixture::rule)
-            .collect(Collectors.toSet());
+        Stream<String> parseRules = FixtureFiles.in("parse").stream()
+            .flatMap(file -> ParseFixture.parseAll(FixtureFiles.read(file)).stream())
+            .map(ParseFixture::rule);
+        Stream<String> runRules = FixtureFiles.in("run").stream()
+            .flatMap(file -> RunFixture.parseAll(FixtureFiles.read(file)).stream())
+            .map(RunFixture::rule);
+        return Stream.concat(parseRules, runRules).collect(Collectors.toSet());
     }
 }

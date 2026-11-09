@@ -17,13 +17,13 @@ class ParseFixturesTest {
 
     @TestFactory
     Stream<DynamicContainer> parseFixtures() {
-        return FixtureFiles.all().stream().map(ParseFixturesTest::container);
+        return FixtureFiles.in("parse").stream().map(ParseFixturesTest::container);
     }
 
     private static DynamicContainer container(Path file) {
         return DynamicContainer.dynamicContainer(
             file.getFileName().toString(),
-            FixtureFiles.casesOf(file).stream().map(ParseFixturesTest::test)
+            ParseFixture.parseAll(FixtureFiles.read(file)).stream().map(ParseFixturesTest::test)
         );
     }
 
