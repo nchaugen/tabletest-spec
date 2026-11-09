@@ -15,7 +15,7 @@ a fixture disagree, the disagreement is a bug in the specification.
 
 1. [Table structure](#1-table-structure)
 2. [Cell values](#2-cell-values)
-3. [Runner semantics](#3-runner-semantics) — not written yet
+3. [Runner semantics](#3-runner-semantics)
 
 ## Terms
 
@@ -247,5 +247,81 @@ JSON and not a cell.
 
 ## 3. Runner semantics
 
-Not written yet. This chapter will cover what a test runner does with a parsed
-table: value-set expansion, the scenario column, and expectation columns.
+A test runner reads a parsed table and calls a test function once for each test case.
+This chapter states what every runner does with the table. The fixtures for it are in
+[`fixtures/run/`](fixtures/README.md#run-fixtures). How a string converts to the type of
+a parameter is the runner's choice (chapter 2).
+
+<a id="columns-and-parameters"></a>
+### 3.1 Columns and parameters
+
+The columns map to the parameters of the test function in order. When the table has as
+many columns as the function has parameters, every column maps to a parameter. When the
+table has one more column, the first column is the **scenario column**: it names the row
+and maps to no parameter.
+
+A runner refuses a table that has two or more columns more than parameters
+(`column-count`). A runner that supplies some parameters itself, such as JUnit with its
+parameter resolvers, can accept a table with fewer columns than parameters.
+
+<a id="row-width"></a>
+### 3.2 Row width
+
+Every data row has as many cells as the header row. A runner refuses a table with a row
+of another width (`row-width`). It checks the column count first, and then the rows.
+
+<a id="null-arguments"></a>
+### 3.3 Null arguments
+
+A blank cell holds null ([2.3](#blank-and-empty-values)). The runner passes null as the
+absent value of the parameter's type. When the type has no absent value, the runner
+reports an error for that test case.
+
+<a id="scenario-names"></a>
+### 3.4 Scenario names
+
+The scenario cell of a row names the test cases of the row. The name is the text of the
+cell. When a case comes from value sets ([3.5](#value-sets)), the name continues with a
+space and, in parentheses, `header = element` for each expanded column, in column order,
+separated by `, `: `Divisible by 4 (Year = 2004)`. An element that is a string is
+written as its text, without quotes.
+
+These names are the runner's choice:
+
+- the name of a case in a table with no scenario column;
+- the name for a scenario cell that is blank, or that holds a list, a set, or a map;
+- how an expanded element that is a list, a set, or a map is written.
+
+<a id="value-sets"></a>
+### 3.5 Value sets
+
+A set cell in the column of a parameter that does not take a set
+([3.6](#set-parameters)) is a **value set**. The runner makes one test case for each
+element, and passes the element in place of the set.
+
+- When a row has several value sets, the runner makes one case for each combination. The
+  elements of the first column change slowest.
+- The elements come in the order of the set (2.6), so a repeated element gives one case.
+- The cases of a row come before the cases of the next row.
+- Only the cell itself expands. A set inside a list, a set, or a map stays a set.
+- The scenario column never expands.
+
+<a id="set-parameters"></a>
+### 3.6 Parameters that take a set
+
+A parameter takes a set when its type can hold a set: in Java, a type that `Set` is
+assignable to; in Swift, a `SetAlgebra` type or the parsed value type. The runner passes
+a set cell in such a column whole, and makes no extra cases. The empty set `{}` is a
+valid argument for such a parameter.
+
+<a id="empty-value-sets"></a>
+### 3.7 Empty value sets
+
+A value set with no elements would give its row no test case. A runner refuses it
+(`empty-value-set`), and the error names the column. To pass null, use a blank cell.
+
+<a id="expectation-columns"></a>
+### 3.8 Expectation columns
+
+A header that ends with `?` marks a column of expected results, by convention. The mark
+is for the reader and for reports. The runner treats the column like any other column.
