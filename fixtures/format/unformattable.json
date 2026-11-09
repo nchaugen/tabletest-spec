@@ -1,0 +1,3 @@
+[
+  {"name": "Leaves a table with an extra cell in a row unchanged", "rule": "unformattable-input", "source": "TableTestFormatterTest#leavesUnparseableInputUntouched", "input": ["name|age", "Alice|30", "Bob|25|London"], "expect": "unchanged"}
+]

@@ -1,0 +1,3 @@
+[
+  {"name": "Counts a wide character as two columns", "rule": "display-width", "source": "DisplayWidthTest#measuresStringWidth", "input": ["a|b", "你好|x"], "expect": {"output": ["a    | b", "你好 | x"]}}
+]

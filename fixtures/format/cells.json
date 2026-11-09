@@ -1,0 +1,4 @@
+[
+  {"name": "Spaces the elements of nested collections", "rule": "cell-text", "source": "CellFormattingTest#normalisesCollectionValues", "input": ["v", "[a:[1,2],b:{x,y}]"], "expect": {"output": ["v", "[a: [1, 2], b: {x, y}]"]}},
+  {"name": "Keeps whitespace inside a value", "rule": "whitespace-only", "input": ["a|b", "x   y|'  z  '"], "expect": {"output": ["a     | b", "x   y | '  z  '"]}}
+]

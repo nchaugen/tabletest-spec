@@ -1,0 +1,4 @@
+[
+  {"name": "Pads each column to its widest cell", "rule": "column-width", "source": "TableTestFormatterTest#shouldFormatTableWithColumnAlignment", "input": ["name|age", "Alice|30", "Bob|25", ""], "expect": {"output": ["name  | age", "Alice | 30", "Bob   | 25", ""]}},
+  {"name": "Starts every row at the start of its line", "rule": "row-layout", "source": "FEATURES.md#row-alignment", "input": ["    a|b", "longer value|d"], "expect": {"output": ["a            | b", "longer value | d"]}}
+]

@@ -1,0 +1,4 @@
+[
+  {"name": "Keeps a comment line between rows", "rule": "kept-lines", "source": "CommentAndBlankLineTest#preservesCommentAndBlankLinesInPlace", "input": ["name|age", "// note", "Alice|30"], "expect": {"output": ["name  | age", "// note", "Alice | 30"]}},
+  {"name": "Keeps a final line feed", "rule": "line-endings", "input": ["a|b", "x|y", ""], "expect": {"output": ["a | b", "x | y", ""]}}
+]
