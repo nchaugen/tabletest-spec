@@ -150,5 +150,24 @@
     "source": "TableStructureTest#shouldPreserveQuotesForHeaders",
     "input": ["\"Scenario\" | 'Other'", "1 | 2"],
     "expect": {"headers": ["Scenario", "Other"], "rows": [["1", "2"]]}
+  },
+  {
+    "name": "A row that does not parse",
+    "rule": "malformed-rows",
+    "source": "ValueGrammarTest#shouldThrowExceptionOnParsingErrors",
+    "input": ["Scenario         | Purchase time       | Past purchases        | Count previous 30 days?", "Purchase too old | 2025-09-30T23:59:59 | [2025-08-01T00:00:00] | 0"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Fewer cells than headers",
+    "rule": "cell-count",
+    "input": ["a | b | c", "1"],
+    "expect": {"headers": ["a", "b", "c"], "rows": [["1"]]}
+  },
+  {
+    "name": "More cells than headers",
+    "rule": "cell-count",
+    "input": ["a", "1 | 2 | 3"],
+    "expect": {"headers": ["a"], "rows": [["1", "2", "3"]]}
   }
 ]
