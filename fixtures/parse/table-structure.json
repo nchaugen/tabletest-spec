@@ -1,0 +1,9 @@
+[
+  {
+    "name": "One data row",
+    "rule": "header-and-data-rows",
+    "source": "TableStructureTest#shouldParseHeaderRowFollowedByDataRows",
+    "input": ["a | b", "1 | 2"],
+    "expect": { "headers": ["a", "b"], "rows": [["1", "2"]] }
+  }
+]
