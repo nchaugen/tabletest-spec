@@ -22,6 +22,7 @@
   {"name": "Pads a quoted value like any other value", "rule": "cell-text", "source": "CellFormattingTest#shouldPadQuotedValuesLikeAnyOtherValue", "input": ["short|long", "'a'|'longer'"], "expect": {"output": ["short | long", "'a'   | 'longer'"]}},
   {"name": "Keeps whitespace inside a value", "rule": "whitespace-only", "input": ["a|b", "x   y|'  z  '"], "expect": {"output": ["a     | b", "x   y | '  z  '"]}},
   {"name": "Keeps whitespace inside an element", "rule": "whitespace-only", "input": ["v", "[a   b,' c ']"], "expect": {"output": ["v", "[a   b, ' c ']"]}},
+  {"name": "Keeps a repeated set element", "rule": "cell-text", "input": ["v", "{a,a,b}"], "expect": {"output": ["v", "{a, a, b}"]}},
   {"name": "Keeps a set element repeated in another quote style", "rule": "cell-text", "input": ["v", "{a,'a'}"], "expect": {"output": ["v", "{a, 'a'}"]}},
   {"name": "Keeps a plain value with commas as written", "rule": "whitespace-only", "source": "FEATURES.md#collection-formatting", "input": ["v", "a,b , c"], "expect": {"output": ["v", "a,b , c"]}}
 ]
