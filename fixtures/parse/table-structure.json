@@ -169,5 +169,65 @@
     "rule": "cell-count",
     "input": ["a", "1 | 2 | 3"],
     "expect": {"headers": ["a"], "rows": [["1", "2", "3"]]}
+  },
+  {
+    "name": "CRLF line endings",
+    "rule": "lines",
+    "input": ["a | b\r", "1 | 2\r"],
+    "expect": {"headers": ["a", "b"], "rows": [["1", "2"]]}
+  },
+  {
+    "name": "CRLF after a quoted value",
+    "rule": "lines",
+    "input": ["a\r", "'x'\r"],
+    "expect": {"headers": ["a"], "rows": [["x"]]}
+  },
+  {
+    "name": "A lone carriage return does not end a line",
+    "rule": "lines",
+    "input": ["a | b\r1 | 2"],
+    "expect": {"headers": ["a", "b\r1", "2"], "rows": []}
+  },
+  {
+    "name": "Form feed line is blank",
+    "rule": "blank-and-comment-lines",
+    "input": ["a", "\f", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]]}
+  },
+  {
+    "name": "A line of control characters is blank",
+    "rule": "blank-and-comment-lines",
+    "input": ["a", "\u000b", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]]}
+  },
+  {
+    "name": "A list as a header",
+    "rule": "header-cells",
+    "input": ["[a] | b", "1 | 2"],
+    "expect": {"headers": [{"list": ["a"]}, "b"], "rows": [["1", "2"]]}
+  },
+  {
+    "name": "A control character before a comment",
+    "rule": "blank-and-comment-lines",
+    "input": ["a", "\u000b// c", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]]}
+  },
+  {
+    "name": "A CR before the line feed",
+    "rule": "lines",
+    "input": ["a\r", "1\r", "\r", "2"],
+    "expect": {"headers": ["a"], "rows": [["1"], ["2"]]}
+  },
+  {
+    "name": "A no-break space line is a row",
+    "rule": "blank-and-comment-lines",
+    "input": ["a", "\u00a0"],
+    "expect": {"headers": ["a"], "rows": [["\u00a0"]]}
+  },
+  {
+    "name": "A header of control characters",
+    "rule": "header-cells",
+    "input": ["a | \u000b", "1 | 2"],
+    "expect": {"error": "blank-header"}
   }
 ]

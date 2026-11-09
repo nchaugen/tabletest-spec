@@ -222,5 +222,60 @@
     "source": "ValueGrammarTest#shouldHandleInvalidMapSyntax",
     "input": ["Case | Value", "x | [a:b, a:[b], a:{b}, a:[b:c]]"],
     "expect": {"error": "duplicate-key"}
+  },
+  {
+    "name": "Whitespace in an empty map",
+    "rule": "maps",
+    "input": ["Case | Value", "x | [ : ]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": []}]]}
+  },
+  {
+    "name": "Blank map value",
+    "rule": "maps",
+    "input": ["Case | Value", "x | [a: ]"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Missing map key",
+    "rule": "maps",
+    "input": ["Case | Value", "x | [: a]"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Space inside a key",
+    "rule": "map-keys",
+    "input": ["Case | Value", "x | [a b: c]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": [["a b", "c"]]}]]}
+  },
+  {
+    "name": "Opening brace inside a key",
+    "rule": "map-keys",
+    "input": ["Case | Value", "x | [a{b: c]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": [["a{b", "c"]]}]]}
+  },
+  {
+    "name": "Closing brace inside a key",
+    "rule": "map-keys",
+    "input": ["Case | Value", "x | [a}b: c]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": [["a}b", "c"]]}]]}
+  },
+  {
+    "name": "Quote inside a key",
+    "rule": "map-keys",
+    "input": ["Case | Value", "x | [a'b: c]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": [["a'b", "c"]]}]]}
+  },
+  {
+    "name": "Opening bracket inside a key",
+    "rule": "map-keys",
+    "input": ["Case | Value", "x | [a[b: c]"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Deeply nested maps and lists",
+    "rule": "maps",
+    "source": "RowParserTest#shouldHandleNestedStructures",
+    "input": ["Case | Value", "x | [a: [x: [1, 2], y: [m: 'n']], b: ['c']]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"map": [["a", {"map": [["x", {"list": ["1", "2"]}], ["y", {"map": [["m", "n"]]}]]}], ["b", {"list": ["c"]}]]}]]}
   }
 ]

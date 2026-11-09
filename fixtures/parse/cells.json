@@ -96,5 +96,35 @@
     "source": "RowGrammarTest#shouldRejectUnquotedPipeInsideCollection",
     "input": ["Field", "[k: a | b]"],
     "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Tabs around cells",
+    "rule": "cells",
+    "input": ["a\t|\tb", "\t1\t|\t2\t"],
+    "expect": {"headers": ["a", "b"], "rows": [["1", "2"]]}
+  },
+  {
+    "name": "Only pipes as a data row",
+    "rule": "cells",
+    "input": ["a | b", "|"],
+    "expect": {"headers": ["a", "b"], "rows": [[null, null]]}
+  },
+  {
+    "name": "A cell of control characters",
+    "rule": "cells",
+    "input": ["a | b", "\u000b | 1"],
+    "expect": {"headers": ["a", "b"], "rows": [[null, "1"]]}
+  },
+  {
+    "name": "A control character before a list",
+    "rule": "cells",
+    "input": ["Case | Value", "x | \u000b[a]"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"list": ["a"]}]]}
+  },
+  {
+    "name": "A no-break space cell is not blank",
+    "rule": "cells",
+    "input": ["a | b", "\u00a0 | 1"],
+    "expect": {"headers": ["a", "b"], "rows": [["\u00a0", "1"]]}
   }
 ]

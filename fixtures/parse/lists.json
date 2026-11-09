@@ -145,5 +145,17 @@
     "source": "ValueGrammarTest#shouldHandleInvalidListSyntax",
     "input": ["Case | Value", "x | [a,]"],
     "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Blank element between commas",
+    "rule": "lists",
+    "input": ["Case | Value", "x | [a, , b]"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Whitespace between brackets",
+    "rule": "lists",
+    "input": ["Case | Value", "x | [ ]"],
+    "expect": {"error": "malformed"}
   }
 ]

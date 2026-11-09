@@ -145,5 +145,41 @@
     "source": "ValueGrammarTest#shouldHandleInvalidSetSyntax",
     "input": ["Case | Value", "x | {a,}"],
     "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Quoted and unquoted duplicates in a set",
+    "rule": "sets",
+    "input": ["Case | Value", "x | {a, \"a\"}"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"set": ["a"]}]]}
+  },
+  {
+    "name": "Sets with the same elements in another order",
+    "rule": "sets",
+    "input": ["Case | Value", "x | {{a, b}, {b, a}}"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"set": [{"set": ["a", "b"]}]}]]}
+  },
+  {
+    "name": "Maps with the same pairs in another order",
+    "rule": "sets",
+    "input": ["Case | Value", "x | {[a:1, b:2], [b:2, a:1]}"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"set": [{"map": [["a", "1"], ["b", "2"]]}]}]]}
+  },
+  {
+    "name": "Lists with the same elements in another order",
+    "rule": "sets",
+    "input": ["Case | Value", "x | {[a, b], [b, a]}"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"set": [{"list": ["a", "b"]}, {"list": ["b", "a"]}]}]]}
+  },
+  {
+    "name": "Whitespace between braces",
+    "rule": "sets",
+    "input": ["Case | Value", "x | { }"],
+    "expect": {"error": "malformed"}
+  },
+  {
+    "name": "Quoted text and a list are different set elements",
+    "rule": "sets",
+    "input": ["Case | Value", "x | {\"[a]\", [a]}"],
+    "expect": {"headers": ["Case", "Value"], "rows": [["x", {"set": ["[a]", {"list": ["a"]}]}]]}
   }
 ]
