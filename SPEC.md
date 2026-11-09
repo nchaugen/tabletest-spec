@@ -164,13 +164,14 @@ occurrence.
 
 Two values are equal when they are of the same kind and these conditions are true:
 
-- two strings have the same characters;
+- two strings have the same sequence of Unicode code points;
 - two lists have equal elements in the same order;
 - two sets have equal elements, in any order;
 - two maps have the same keys, each with an equal value, in any order.
 
 A string is never equal to a list, a set, or a map: `{"[a]", [a]}` is a set of two
-elements.
+elements. The parse does not normalise Unicode: `é` (U+00E9) and `e` followed by
+U+0301 are two different strings, as elements and as map keys.
 
 <a id="maps"></a>
 ### 2.7 Maps
