@@ -113,3 +113,29 @@ A run fixture can also expect a parse error class, or one of these:
 | `column-count` | The table has two or more columns more than the function has parameters |
 | `row-width` | A data row has another number of cells than the header row |
 | `empty-value-set` | A value set in the column of a `value` parameter has no elements |
+
+## Format fixtures
+
+`fixtures/format/` holds the fixtures of `SPEC.md` chapter 4: what a formatter does with
+table text. A format fixture has the fields of a parse fixture, with another `expect`:
+
+```json
+{
+  "name": "Pads each column to its widest cell",
+  "rule": "column-width",
+  "source": "TableTestFormatterTest#shouldFormatTableWithColumnAlignment",
+  "input": ["name|age", "Alice|30", "Bob|25", ""],
+  "expect": { "output": ["name  | age", "Alice | 30", "Bob   | 25", ""] }
+}
+```
+
+`input` and `output` are lines. Join them with `\n` to get the text, so a final `""` is a
+final line feed. A line that ends with a carriage return holds it as `\r`.
+
+| `expect` | Meaning |
+|---|---|
+| `{"output": [ … ]}` | The formatter gives these lines |
+| `"unchanged"` | The formatter gives the input back, byte for byte (`SPEC.md` 4.2) |
+
+A runner also checks `SPEC.md` 4.1 on every format fixture: the input and the output are
+equal when every whitespace character is removed from both.

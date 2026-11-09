@@ -16,6 +16,7 @@ a fixture disagree, the disagreement is a bug in the specification.
 1. [Table structure](#1-table-structure)
 2. [Cell values](#2-cell-values)
 3. [Runner semantics](#3-runner-semantics)
+4. [Formatting](#4-formatting)
 
 ## Terms
 
@@ -325,3 +326,91 @@ A value set with no elements would give its row no test case. A runner refuses i
 
 A header that ends with `?` marks a column of expected results, by convention. The mark
 is for the reader and for reports. The runner treats the column like any other column.
+
+## 4. Formatting
+
+A formatter rewrites a table so that its columns line up. This chapter states what every
+formatter does with table text. A test runner does not need it. The fixtures for it are in
+[`fixtures/format/`](fixtures/README.md#format-fixtures). How a formatter finds a table in a
+source file, and how it indents the table there, is the formatter's choice.
+
+<a id="whitespace-only"></a>
+### 4.1 A formatter changes only whitespace
+
+A formatter changes only whitespace in rows: at the start and the end of a row, around `|`,
+and around the elements, keys, `,` and `:` of a list, a set, or a map. It does not add,
+remove, or reorder any other character. Whitespace inside a string stays, quoted or not. So
+the input and the output are equal when every whitespace character is removed from both.
+
+<a id="unformattable-input"></a>
+### 4.2 Input that a formatter does not change
+
+A formatter returns the input unchanged, byte for byte, when the input does not parse
+(chapters 1 and 2), or when a data row has another number of cells than the header row
+([3.2](#row-width)). A formatter does not fail on such input, so that formatting never
+stops a build.
+
+<a id="row-layout"></a>
+### 4.3 Row layout
+
+Every row starts at the start of its line and has no whitespace at its end. A row is its
+cells, separated by `|`. Each cell after the first has one space before its text. Each cell
+before the last ends with spaces up to the width of its column ([4.4](#column-width)), and
+then one more space. The last cell has no spaces after its text. So a blank last cell leaves
+the row ending in `|`, and a table of one column has no padding.
+
+<a id="column-width"></a>
+### 4.4 Column width
+
+The width of a column is the display width ([4.8](#display-width)) of its widest cell, the
+header cell included. A cell's width is the width of its text as [4.5](#cell-text) prints
+it. Comment lines and blank lines take no part.
+
+<a id="cell-text"></a>
+### 4.5 Cell text
+
+A formatter prints each cell as it is written, with these changes to whitespace only:
+
+- A blank cell prints as nothing.
+- A string prints as written, with its quotes.
+- A list prints as `[`, its elements separated by `, `, and `]`. A set prints the same way
+  with `{` and `}`. A map prints its pairs as `key: value`, separated by `, `, inside `[`
+  and `]`. There is no space just inside a bracket or a brace.
+- `[]`, `{}`, and `[:]` print as written.
+- Each element prints by these rules, to any depth, in the order written. A set keeps an
+  element that it holds twice, because the formatter does not remove text
+  ([4.1](#whitespace-only)).
+
+<a id="kept-lines"></a>
+### 4.6 Comment lines and blank lines
+
+A formatter keeps each comment line and each blank line at its position, byte for byte,
+with its whitespace.
+
+<a id="line-endings"></a>
+### 4.7 Line endings
+
+The output has the same lines as the input, and each line keeps its ending: a line feed, a
+carriage return and a line feed, or none for the last line. So input with CRLF line
+endings gives output with CRLF line endings, and a final line feed stays.
+
+<a id="display-width"></a>
+### 4.8 Display width
+
+The display width of a text is the number of columns it takes in a terminal. A formatter
+measures it by Unicode data, one grapheme cluster at a time (Unicode Standard Annex #29,
+extended grapheme clusters). A grapheme cluster is what a reader sees as one character,
+such as `é` written as `e` and a combining accent, or a flag written as two regional
+indicators. A cluster measures:
+
+- 2 when a code point in it has East Asian Width W (wide) or F (fullwidth), or the property
+  `Emoji_Presentation`, or when it holds U+FE0F (emoji presentation selector);
+- 0 when every code point in it is a control character (Cc), a format character (Cf), a
+  combining mark (Mn or Me), or a Hangul vowel or final consonant that joins a syllable
+  (Hangul_Syllable_Type V or T);
+- 1 otherwise.
+
+The width of a text is the sum of the widths of its clusters. So `你好` measures 4, `é`
+measures 1 in both forms, `☀` measures 1, `☀️` measures 2, and `🇳🇴` and `👨‍👩‍👧` measure 2 each.
+An implementation uses the Unicode data of its platform. The fixtures use only characters
+whose properties are the same in Unicode 13.0 and later.
