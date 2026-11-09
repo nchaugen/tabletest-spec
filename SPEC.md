@@ -19,8 +19,9 @@ a fixture disagree, the disagreement is a bug in the specification.
 
 ## Terms
 
-- **Whitespace** is one of these characters: space (U+0020), tab (U+0009), line
-  feed (U+000A), carriage return (U+000D), and form feed (U+000C).
+- **Whitespace** is every character from U+0000 to U+0020: space, tab, line feed,
+  carriage return, form feed, and the other control characters. No-break space
+  (U+00A0) and the other Unicode space characters are not whitespace.
 - **Null** is the absence of a value. A blank cell holds null.
 - An implementation **refuses** an input when it gives an error and no table. The
   error classes are in [`fixtures/README.md`](fixtures/README.md).
@@ -32,6 +33,9 @@ a fixture disagree, the disagreement is a bug in the specification.
 
 The input divides into lines at each line feed. Each line is a blank line, a
 comment line, or a row.
+
+A carriage return does not end a line. Before a line feed it is whitespace, so
+input with CRLF line endings gives the same table as input with LF line endings.
 
 <a id="blank-and-comment-lines"></a>
 ### 1.2 Blank lines and comment lines
@@ -114,6 +118,9 @@ string. The string is the text of the cell without the whitespace at its start a
 its end. Whitespace inside the text stays. Quote characters that are not at the
 start of the cell are ordinary text: `a'b"c` is the string `a'b"c`.
 
+To keep whitespace at the start or the end of a string, quote the string. This
+applies also to a control character, such as a vertical tab (U+000B).
+
 <a id="quoted-values"></a>
 ### 2.2 Quoted strings
 
@@ -155,32 +162,87 @@ elements are duplicates when they are equal values, whatever their quoting:
 `{a, "a"}` is a set of one element. The order of a set is the order of first
 occurrence.
 
+Two values are equal when they are of the same kind and these conditions are true:
+
+- two strings have the same characters;
+- two lists have equal elements in the same order;
+- two sets have equal elements, in any order;
+- two maps have the same keys, each with an equal value, in any order.
+
+A string is never equal to a list, a set, or a map: `{"[a]", [a]}` is a set of two
+elements.
+
 <a id="maps"></a>
 ### 2.7 Maps
 
 `[` and `]` around pairs separated by `,` make a map. A pair is a key, `:`, and a
 value. `[:]` is the empty map. A value in a map can be any value except null.
 
+<a id="elements"></a>
+### 2.8 Elements
+
+An element is a string, a list, a set, or a map. An element cannot be null.
+Whitespace around an element is not part of it. The first character of an element
+decides its form:
+
+- `[` or `{` starts a list, a set, or a map.
+- `'` or `"` starts a quoted string. The string must have a closing quote, and only
+  whitespace can follow it. An element with an unmatched quote at its start is
+  refused (`malformed`), although a cell with one is a string
+  ([2.4](#unmatched-quotes)).
+- Any other character starts an unquoted string. An unquoted element cannot start
+  with `,`, `:`, `|`, `]`, or `}`.
+
+An unquoted element ends before the first `,`, `:`, `|`, `]`, or `}`. Inside it, `[`,
+`{`, `'`, and `"` are ordinary text: `[a{b]` is a list that holds the string `a{b`.
+After an element, the next character that is not whitespace must be `,` or the end of
+the list, set, or map. Otherwise the cell is refused (`malformed`).
+
 <a id="map-keys"></a>
-### 2.8 Map keys
+### 2.9 Map keys
 
 A key is a string, quoted or unquoted. A quoted key can be the empty string and can
 hold `,`, `:`, and whitespace.
 
+An unquoted key cannot start with `,`, `:`, `|`, `[`, `]`, `{`, `}`, `'`, or `"`. It
+ends before the first `,`, `:`, `|`, `[`, or `]`. Inside it, `{`, `}`, `'`, and `"`
+are ordinary text. A key is different from an element in two characters: a key can
+hold `}`, and it cannot hold `[`.
+
 <a id="duplicate-keys"></a>
-### 2.9 Duplicate keys
+### 2.10 Duplicate keys
 
 A map cannot have the same key twice. A quoted and an unquoted spelling of the
 same key are the same key. An implementation refuses a map with a duplicate key
 (`duplicate-key`), whatever the values of the two pairs are.
 
 <a id="brackets-and-braces"></a>
-### 2.10 Values that start with a bracket or a brace
+### 2.11 Values that start with a bracket or a brace
 
 A cell that starts with `[` or `{` must hold a complete list, set, or map, with
 nothing after it but whitespace. Otherwise the cell is refused (`malformed`). A
 value that holds `[`, `]`, `{`, or `}` anywhere else is a string: `a[]`, `]`, and
 `}` are strings. To make a string that starts with `[` or `{`, quote it.
+
+<a id="unwritable-values"></a>
+### 2.12 Values a cell cannot hold
+
+A string must be quoted when one of these conditions is true:
+
+- it holds `|`;
+- it starts with `[` or `{`;
+- it has whitespace at its start or its end;
+- it is the empty string;
+- it starts with `'` or `"`, and holds the same quote character again later;
+- it starts with `//`, and it is the first cell of a row;
+- it is an element or a map key, and it starts with `'` or `"`;
+- it is an element, and it holds `,`, `:`, `]`, or `}`;
+- it is a map key, and it starts with `{` or `}`, or holds `,`, `:`, `[`, or `]`.
+
+A string that must be quoted and holds both `'` and `"` cannot be written in a cell,
+because there is no escape character ([2.2](#quoted-values)). This is a defined
+limit of the format. The fixtures test such values directly, because a fixture is
+JSON and not a cell.
 
 ## 3. Runner semantics
 
