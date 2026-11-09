@@ -32,3 +32,7 @@ mvn -f runners/jvm/pom.xml test
 ```
 
 Set `-Dtabletest.version=<version>` to test another parser version.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE), as the other TableTest products are.
