@@ -404,7 +404,8 @@ such as `é` written as `e` and a combining accent, or a flag written as two reg
 indicators. A cluster measures:
 
 - 2 when a code point in it has East Asian Width W (wide) or F (fullwidth), or the property
-  `Emoji_Presentation`, or when it holds U+FE0F (emoji presentation selector);
+  `Emoji_Presentation`, or when U+FE0F (emoji presentation selector) follows a code point in
+  it;
 - 0 when every code point in it is a control character (Cc), a format character (Cf), a
   combining mark (Mn or Me), or a Hangul vowel or final consonant that joins a syllable
   (Hangul_Syllable_Type V or T);
