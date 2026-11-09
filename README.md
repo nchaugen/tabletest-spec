@@ -4,22 +4,25 @@ This repository defines the TableTest table format independently of any
 programming language. It holds the specification text and the conformance
 fixtures that every implementation must pass.
 
-**Status:** draft 0.1, not published.
+**Status:** draft 0.1.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `SPEC.md` | The specification: table structure, cell values, and (later) runner semantics |
+| `SPEC.md` | The specification: table structure, cell values, runner semantics and formatting |
 | `fixtures/parse/` | Parse fixtures: table text and the value tree it must parse to |
+| `fixtures/run/` | Run fixtures: a table, the parameters, and the test cases it must give |
+| `fixtures/format/` | Format fixtures: table text and its formatted form |
 | `fixtures/README.md` | The fixture format |
-| `runners/jvm/` | Runs the parse fixtures against the JVM parser (`org.tabletest:tabletest-parser`) |
+| `runners/jvm/` | Runs the fixtures against the JVM implementation |
 
 ## Implementations
 
 - **JVM** — [tabletest](https://github.com/nchaugen/tabletest), the reference
   implementation.
-- **Swift** — tabletest-swift, in development.
+- **Swift** — [tabletest-swift](https://github.com/nchaugen/tabletest-swift), for Swift
+  Testing.
 
 ## Run the fixtures against the JVM parser
 
