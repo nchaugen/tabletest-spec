@@ -62,3 +62,54 @@ keep the order of object members.
 
 An implementation chooses its own error message. The fixtures check only the
 class.
+
+## Run fixtures
+
+`fixtures/run/` holds the fixtures of `SPEC.md` chapter 3: what a test runner does with a
+parsed table. A run fixture gives a table and the parameters of a test function. It
+states the test cases that the runner makes, or the error it gives. A case has the
+fields of a parse fixture, and one more:
+
+| Field | Required | Content |
+|---|---|---|
+| `parameters` | yes | The kind of each parameter of the test function, in order: `value` or `set` |
+
+A `value` parameter does not take a set, so a set cell in its column expands. A `set`
+parameter takes a set, so it receives the set cell whole. A fixture writes every cell
+of a `value` column as a string, a blank, or a set of strings, because the JVM runner
+gives a `value` parameter the type `String`.
+
+```json
+{
+  "name": "Two value sets",
+  "rule": "value-sets",
+  "input": ["Scenario | x | y", "Sums | {1, 2} | {3, 4}"],
+  "parameters": ["value", "value"],
+  "expect": { "cases": [
+    { "name": "Sums (x = 1, y = 3)", "arguments": ["1", "3"] },
+    { "name": "Sums (x = 1, y = 4)", "arguments": ["1", "4"] },
+    { "name": "Sums (x = 2, y = 3)", "arguments": ["2", "3"] },
+    { "name": "Sums (x = 2, y = 4)", "arguments": ["2", "4"] }
+  ] }
+}
+```
+
+### A cases result
+
+`{"cases": [ … ]}` holds one entry for each test case, in the order the runner makes
+them. An entry has these fields:
+
+| Field | Content |
+|---|---|
+| `name` | The display name of the case, or `null` where `SPEC.md` leaves the name to the runner |
+| `arguments` | The value tree of each argument, in parameter order |
+
+### Run error classes
+
+A run fixture can also expect a parse error class, or one of these:
+
+| Class | When |
+|---|---|
+| `column-count` | The table has two or more columns more than the function has parameters |
+| `row-width` | A data row has another number of cells than the header row |
+| `empty-value-set` | A value set in the column of a `value` parameter has no elements |
