@@ -291,7 +291,8 @@ These names are the runner's choice:
 
 - the name of a case in a table with no scenario column;
 - the name for a scenario cell that is blank, or that holds a list, a set, or a map;
-- how an expanded element that is a list, a set, or a map is written.
+- how an expanded element that is a list, a set, or a map is written;
+- a suffix that makes each name unique, when two cases of a table have the same name.
 
 <a id="value-sets"></a>
 ### 3.5 Value sets
