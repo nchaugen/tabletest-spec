@@ -41,6 +41,17 @@ class SpecCoverageTest {
         Stream<String> formatRules = FixtureFiles.in("format").stream()
             .flatMap(file -> FormatFixture.parseAll(FixtureFiles.read(file)).stream())
             .map(FormatFixture::rule);
-        return Stream.of(parseRules, runRules, formatRules).flatMap(rules -> rules).collect(Collectors.toSet());
+        Stream<String> slugRules = FixtureFiles.in("slug").stream()
+            .flatMap(file -> SlugFixture.parseAll(FixtureFiles.read(file)).stream())
+            .map(SlugFixture::rule);
+        Stream<String> reportWriteRules = FixtureFiles.in("report-write").stream()
+            .flatMap(file -> ReportWriteFixture.parseAll(FixtureFiles.read(file)).stream())
+            .map(ReportWriteFixture::rule);
+        Stream<String> reportReadRules = FixtureFiles.in("report-read").stream()
+            .flatMap(file -> ReportReadFixture.parseAll(FixtureFiles.read(file)).stream())
+            .map(ReportReadFixture::rule);
+        return Stream.of(parseRules, runRules, formatRules, slugRules, reportWriteRules, reportReadRules)
+            .flatMap(rules -> rules)
+            .collect(Collectors.toSet());
     }
 }

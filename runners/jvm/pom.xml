@@ -8,7 +8,7 @@
     <artifactId>tabletest-spec-jvm-runner</artifactId>
     <version>0.1-SNAPSHOT</version>
     <name>TableTest spec — JVM fixture runner</name>
-    <description>Runs the tabletest-spec parse and run fixtures against the JVM parser and runner.</description>
+    <description>Runs the tabletest-spec fixtures against the JVM parser, runner and formatter, and checks the report fixtures against the JSON Schemas.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -20,8 +20,11 @@
         <tabletest-formatter.version>1.1.4-SNAPSHOT</tabletest-formatter.version>
         <fixtures.root>${project.basedir}/../../fixtures</fixtures.root>
         <spec.file>${project.basedir}/../../SPEC.md</spec.file>
+        <schema.root>${project.basedir}/../../schema</schema.root>
         <version.junit>6.1.3</version.junit>
         <version.jackson>2.20.0</version.jackson>
+        <!-- The 1.5 line reads Jackson 2 trees, as the runner does. -->
+        <version.json-schema-validator>1.5.9</version.json-schema-validator>
         <version.plugin.compiler>3.16.0</version.plugin.compiler>
         <version.plugin.surefire>3.6.1</version.plugin.surefire>
     </properties>
@@ -52,6 +55,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${version.json-schema-validator}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${version.junit}</version>
@@ -77,6 +86,7 @@
                     </statelessTestsetReporter>                    <systemPropertyVariables>
                         <fixtures.root>${fixtures.root}</fixtures.root>
                         <spec.file>${spec.file}</spec.file>
+                        <schema.root>${schema.root}</schema.root>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

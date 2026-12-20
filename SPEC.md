@@ -5,7 +5,8 @@
 TableTest is a format for tables of test data in plain text. A test framework reads
 a table and runs one test for each data row. This document defines the format
 independently of any programming language, so that every implementation reads a
-table the same way.
+table the same way. It also defines the files that record a run of the tables, so
+that one report tool serves every implementation.
 
 The fixtures in `fixtures/` are part of this specification. Each rule below has an
 anchor, and each fixture names the anchor of the rule it proves. When the text and
@@ -17,6 +18,7 @@ a fixture disagree, the disagreement is a bug in the specification.
 2. [Cell values](#2-cell-values)
 3. [Runner semantics](#3-runner-semantics)
 4. [Formatting](#4-formatting)
+5. [Report files](#5-report-files)
 
 ## Terms
 
@@ -416,3 +418,230 @@ The width of a text is the sum of the widths of its clusters. So `你好` measur
 measures 1 in both forms, `☀` measures 1, `☀️` measures 2, and `🇳🇴` and `👨‍👩‍👧` measure 2 each.
 An implementation uses the Unicode data of its platform. The fixtures use only characters
 whose properties are the same in Unicode 13.0 and later.
+
+## 5. Report files
+
+A **writer** records one run of the tables of a test suite as a set of YAML files. A
+**reader** makes a report from the files. The test runner of a language has its own writer,
+and one reader serves them all, so the files are the only contract between the two. This
+chapter states what the files hold. The JSON Schemas in [`schema/`](schema/) state the shape
+of each file, and the fixtures are in
+[`fixtures/report-write/`](fixtures/README.md#report-write-fixtures),
+[`fixtures/report-read/`](fixtures/README.md#report-read-fixtures) and
+[`fixtures/slug/`](fixtures/README.md#slug-fixtures). How a report looks is the reader's
+choice.
+
+A **suite** is the unit that holds test functions: a test class in Java, a suite type in
+Swift. A **document** is the content of one file.
+
+<a id="report-files"></a>
+### 5.1 Files
+
+A run has one folder for each suite. The folder holds one **suite file** and one **table
+file** for each table of the suite. The name of each file is `TABLETEST-`, the slug of the
+suite or the table ([5.11](#slugs)), and `.yaml`. A file is YAML 1.2 in UTF-8, in block
+style or flow style.
+
+A reader finds the suite files below the folder it is given. It finds a table file only
+through its suite file ([5.2](#suite-document)). So a reader ignores a table file that no
+suite file names, and a suite entry whose file does not exist. A writer chooses the names
+and the nesting of the folders; they carry no meaning.
+
+<a id="suite-document"></a>
+### 5.2 The suite document
+
+| Key | Required | Content |
+|---|---|---|
+| `formatVersion` | no | The version of the format ([5.10](#format-version)) |
+| `className` | yes | The identity of the suite: its qualified name, with `.` between the parts |
+| `slug` | yes | The slug of the suite |
+| `title` | no | The name a report shows for the suite |
+| `description` | no | Text about the suite |
+| `tableTests` | yes | One entry for each table of the suite. The order carries no meaning |
+
+An entry of `tableTests` has these keys:
+
+| Key | Required | Content |
+|---|---|---|
+| `path` | yes | The path of the table file, relative to the folder of the suite file |
+| `slug` | yes | The slug of the table |
+| `methodName` | no | The name of the test function |
+| `title` | no | The name a report shows for the table |
+| `variant` | no | What tells apart the tables of one test function, when it has more than one |
+
+The parts of `className` before the last `.` place the suite in a report: a package in Java,
+a module and its folders in Swift. The last part names the suite. A `$` in the last part
+separates a nested suite from the suite that holds it.
+
+The identity of a table is `className`, `#`, and `methodName`. It stays the same when a title
+changes. Two tables of one suite with the same `methodName` have different `variant` values.
+
+A reader ignores a document that lacks one of the required keys of a suite document. Such a
+file is not a suite file.
+
+<a id="table-document"></a>
+### 5.3 The table document
+
+| Key | Required | Content |
+|---|---|---|
+| `formatVersion` | no | The version of the format ([5.10](#format-version)) |
+| `methodName` | no | The name of the test function |
+| `slug` | no | The slug of the table |
+| `title` | no | The name a report shows for the table |
+| `description` | no | Text about the table |
+| `headers` | yes | The cells of the header row ([5.4](#report-cells)) |
+| `rows` | yes | The data rows in table order. Each row is the list of its cells |
+| `rowResults` | no | The results of the test cases ([5.8](#row-results)). An absent key equals an empty list |
+
+The table document holds the table as the parser reads it (chapters 1 and 2): every header
+cell and every data row, with no row left out and no row added. A row that expands into
+several test cases ([3.5](#value-sets)) is still one row.
+
+<a id="report-cells"></a>
+### 5.4 Cells
+
+A cell has a `value` and `roles`. `roles` is a list of role names
+([5.6](#column-roles), [5.7](#presentation-roles), [5.9](#result-roles)). An absent `roles`
+equals an empty list. The order of the roles carries no meaning.
+
+<a id="report-cell-values"></a>
+### 5.5 Cell values
+
+The `value` of a cell is the value that the parser reads from the cell (chapter 2). It is not
+the text of the cell, so it has no quotes, and it is not the value that the runner converts
+it to. YAML holds it in this way:
+
+| Value | YAML |
+|---|---|
+| A string | A string scalar. A writer quotes it, so that `1`, `true` and `null` stay strings |
+| Null | `null` |
+| A list | A sequence of values |
+| A set | `!!set`: a mapping with the elements as keys and null values, in the order of the set |
+| A map | A mapping of string keys to values, in the order written |
+
+<a id="column-roles"></a>
+### 5.6 Column roles
+
+A column role says what a column is for. The header cell of the column and every data cell
+of the column have the role.
+
+| Role | The column |
+|---|---|
+| `scenario` | The scenario column ([3.1](#columns-and-parameters)) |
+| `expectation` | A column of expected results ([3.8](#expectation-columns)) |
+
+A cell also has the role `value-set` when it is a value set ([3.5](#value-sets)). This role
+belongs to the cell, not to the column, and a header cell never has it.
+
+<a id="presentation-roles"></a>
+### 5.7 Presentation roles
+
+A presentation role asks a reader to show the values of a column in another way than table
+notation. A test declares it for a column; how it does so is the writer's choice. The header
+cell and every data cell of the column have the role. The role does not change the value.
+
+| Role | The value of each cell | What it asks for |
+|---|---|---|
+| `lines` | A list of strings | One block of text, one line for each string |
+| `named-lines` | A map from a name to a list of strings | One block of text for each name |
+| `tree` | A list or a map, nested to any depth | A tree: each level below its parent |
+| `numbered` | As `lines` or `named-lines` | Line numbers. Only together with `lines` or `named-lines` |
+
+How each role looks is the reader's choice. A reader that does not support a role shows the
+cell in table notation. So does a reader that finds another value in the cell than the role
+goes with, for example null.
+
+A test can declare a role that this chapter does not define. Such a role is a name in lower
+case with `-` between its words. The names `scenario`, `expectation`, `value-set`, `passed`,
+`failed`, `skipped`, `lines`, `named-lines`, `tree` and `numbered` have the meanings of this
+chapter, and a test cannot declare another meaning for them.
+
+<a id="row-results"></a>
+### 5.8 Row results
+
+`rowResults` holds one result for each test case that the run reports, in the order the
+runner made the cases ([3.5](#value-sets)).
+
+| Key | Required | Content |
+|---|---|---|
+| `rowIndex` | yes | The position of the case in the run of its table, from 1. It is unique in the document. It is not the number of a data row |
+| `passed` | yes | `true` when the case passed, `false` otherwise |
+| `status` | no | `passed`, `failed` or `skipped`. When absent, the status is `passed` or `failed` as `passed` says |
+| `displayName` | yes | The name that the test runner shows for the case |
+| `errorMessage` | no | The message of the failure, or the reason of the skip |
+
+A case is **skipped** when the runner did not run it to its end and reports no failure: a
+disabled test, or a test that a condition stops. A skipped case has `passed: false` and
+`status: skipped`. A writer does not write a `status` that disagrees with `passed`.
+
+A reader takes the status of a table from its row results, not from the result roles
+([5.9](#result-roles)). The status is the first of these that applies: `failed` when a
+result failed, `skipped` when a result was skipped, `passed` when the table has a result,
+and `none` when it has no result. The status of a suite follows the same order over the
+results of all its tables.
+
+`displayName` is text for a person. Each runner has its own form ([3.4](#scenario-names)),
+and a reader does not take it apart.
+
+<a id="result-roles"></a>
+### 5.9 Result roles
+
+A result role states the result of a data row. Every cell of the row has it, and no header
+cell has it. A row has at most one result role, the first of these that applies:
+
+| Role | The row |
+|---|---|
+| `failed` | A test case of the row failed |
+| `skipped` | A test case of the row was skipped |
+| `passed` | Every test case of the row passed |
+
+A row with no result has no result role.
+
+<a id="format-version"></a>
+### 5.10 The format version
+
+`formatVersion` is an integer. This chapter defines version 1. A document without the key
+has version 1.
+
+A new optional key or a new role does not change the version, because a reader ignores what
+it does not know ([5.12](#unknown-content)). A change that an existing reader would read
+wrongly gives a new version. A reader refuses a run that has a document with a version it
+does not support (`unsupported-version`), so that it never shows a wrong report.
+
+<a id="slugs"></a>
+### 5.11 Slugs
+
+A slug names a suite or a table in a file name and in the address of a report page. The
+slugs of the tables of one suite differ from each other. A writer makes a slug from a name
+of its choice, such as a title or the name of the test function, by these steps. So the
+same name gives the same address from every writer.
+
+1. **Separate the words.** In a name with a space, each `_` becomes a space. In a name with
+   no space and a `_`, each `_` becomes `-`. In any other name, put `-` before each
+   upper-case letter that follows a lower-case letter or a digit, and before each upper-case
+   letter that follows an upper-case letter and has a lower-case letter after it:
+   `parsesXMLInput` gives `parses-XML-Input`.
+2. **Fold to ASCII.** Apply Unicode normalisation form NFKD and make the text lower case.
+   Then write `ß` as `ss`, `æ` as `ae`, `œ` as `oe`, `ø` as `o`, `ł` as `l`, `đ` and `ð` as
+   `d`, and `þ` as `th`. Remove every character that is not ASCII. Replace each run of
+   characters other than `a` to `z`, `0` to `9` and `_` with one `-`, and remove `-` from
+   the start and the end.
+3. **Keep the script of the name** when the result of step 2 has no letter. Take the words
+   of step 1 again, make them lower case, and apply normalisation form NFKC. Replace each
+   run of characters that are not letters, marks, numbers (Unicode categories L, M and N) or
+   `_` with one `-`, and remove `-` from the start and the end.
+4. **Take a hash** when the result of step 3 is empty: `unnamed-` and eight hexadecimal
+   digits in lower case. The digits are the hash of the name as a 32-bit integer: start at
+   0, and for each UTF-16 code unit of the name multiply by 31 and add the code unit,
+   without overflow checks.
+
+The empty name gives the empty slug; a writer does not use it. When two names of one suite
+give the same slug, the writer makes them differ. How it does so is its choice.
+
+<a id="unknown-content"></a>
+### 5.12 What a reader ignores
+
+A reader ignores a key that this chapter does not define, in a document, in a `tableTests`
+entry, in a cell and in a row result. A reader ignores a role that it does not know: it shows
+the cell as if the role were absent. So a writer can add a key or a role, and an existing
+reader still makes its report.

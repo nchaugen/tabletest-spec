@@ -139,3 +139,142 @@ final line feed. A line that ends with a carriage return holds it as `\r`.
 
 A runner also checks `SPEC.md` 4.1 on every format fixture: the input and the output are
 equal when every whitespace character is removed from both.
+
+## Slug fixtures
+
+`fixtures/slug/` holds the fixtures of `SPEC.md` 5.11: the slug that a report writer makes
+from a name. A slug fixture has the fields of a parse fixture, but `input` is the name as
+one string, and `expect` is the slug as one string.
+
+```json
+{ "name": "Camel case", "rule": "slugs", "input": "knowsALeapYear", "expect": "knows-a-leap-year" }
+```
+
+## A report document
+
+The report fixtures state a document of `SPEC.md` chapter 5 as JSON, not as YAML, so that the
+YAML style of a writer does not matter. The JSON has the keys of the document. The `value`
+of a cell is a value tree (see "A value tree" above), because JSON has no set and does not
+keep the order of a map.
+
+```json
+{
+  "headers": [{"value": "Years", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}],
+  "rows": [[{"value": {"set": ["2004", "2008"]}, "roles": ["value-set", "passed"]},
+            {"value": "true", "roles": ["expectation", "passed"]}]],
+  "rowResults": [
+    {"rowIndex": 1, "passed": true, "status": "passed", "displayName": "2004, true"},
+    {"rowIndex": 2, "passed": true, "status": "passed", "displayName": "2008, true"}
+  ]
+}
+```
+
+`schema/report-suite.schema.json` and `schema/report-table.schema.json` state the shape of
+this JSON. A writer checks its own files with them after it reads each file into this form.
+
+To compare two documents, apply the rules of `SPEC.md` first:
+
+- an absent `roles` equals `[]`, and an absent `rowResults` equals `[]`;
+- the order of the roles of a cell carries no meaning;
+- an absent `status` equals `passed` or `failed`, as `passed` says.
+
+## Report-write fixtures
+
+`fixtures/report-write/` holds the fixtures for a writer: a table and the outcome of its
+test cases, and the table document that the writer must give. A case has the fields of a
+run fixture, and these:
+
+| Field | Required | Content |
+|---|---|---|
+| `roles` | no | The roles that the test declares for each parameter, in parameter order: one array for each parameter. Absent when the test declares none |
+| `results` | no | The outcome of each test case, in the order the runner makes the cases. Absent when the table did not run |
+| `expect` | yes | The table document: `headers`, `rows` and `rowResults` |
+
+An entry of `results` has these fields:
+
+| Field | Required | Content |
+|---|---|---|
+| `name` | yes | The name that the test runner shows for the case. The writer takes it as given; the fixture does not test how a runner names a case |
+| `outcome` | yes | `passed`, `failed` or `skipped` |
+| `message` | no | The message of the failure, or the reason of the skip |
+
+```json
+{
+  "name": "A header that ends with a question mark is an expectation column",
+  "rule": "column-roles",
+  "input": ["Year | Leap?", "2004 | true"],
+  "parameters": ["value", "value"],
+  "results": [{"name": "2004, true", "outcome": "passed"}],
+  "expect": {
+    "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}],
+    "rows": [[{"value": "2004", "roles": ["passed"]}, {"value": "true", "roles": ["expectation", "passed"]}]],
+    "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "2004, true"}]
+  }
+}
+```
+
+`expect` holds only the keys that come from the table and its results. The fixture does not
+state `methodName`, `slug`, `title` or `description`: they come from the test function, and a
+writer gives them in its own way. `expect` always writes `roles`, `rowResults` and `status`
+in full.
+
+## Report-read fixtures
+
+`fixtures/report-read/` holds the fixtures for a reader: the files of a run, and what the
+reader must find in them. A case has the fields of a parse fixture, with these differences:
+
+| Field | Content |
+|---|---|
+| `input` | The files of the run: an array of files |
+| `expect` | The pages, or an error |
+
+A file has a `path`, relative to the folder that the reader is given, and its document
+under one of these keys:
+
+| Key | The file is |
+|---|---|
+| `suite` | A suite file. The document is valid by `schema/report-suite.schema.json` |
+| `table` | A table file. The document is valid by `schema/report-table.schema.json` |
+| `document` | A file that is neither, which a reader must ignore |
+
+When the fixture expects an error, the documents of its files need not be valid.
+
+```json
+{
+  "name": "A table file is found through its suite file",
+  "rule": "report-files",
+  "input": [
+    {"path": "year-test/TABLETEST-year-test.yaml", "suite": {
+      "className": "org.example.YearTest", "slug": "year-test", "title": "Years",
+      "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+    {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {
+      "methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year",
+      "headers": [{"value": "Year", "roles": []}], "rows": [[{"value": "2004", "roles": []}]],
+      "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+  ],
+  "expect": {"pages": [
+    {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+    {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+  ]}
+}
+```
+
+### A pages result
+
+`{"pages": [ … ]}` holds one entry for each suite and each table that the reader finds. The
+order of the entries carries no meaning. A reader can make more pages, such as a page for
+each folder; the fixtures do not state them. An entry has these fields:
+
+| Field | Content |
+|---|---|
+| `kind` | `suite` or `table` |
+| `id` | The identity: `className` for a suite, `className#methodName` for a table, or `null` for a table with no `methodName` |
+| `title` | The title, or `null` where the document has none and the title is the reader's choice |
+| `status` | `passed`, `failed`, `skipped` or `none` (`SPEC.md` 5.8) |
+| `variant` | The `variant` of the table. Absent when the entry has none |
+
+### Report error classes
+
+| Class | When |
+|---|---|
+| `unsupported-version` | A document has a `formatVersion` that the reader does not support |

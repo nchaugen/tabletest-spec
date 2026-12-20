@@ -36,6 +36,9 @@ final class Shapes {
     static void set_value(Set<String> a, String b) {
     }
 
+    static void set_set(Set<String> a, Set<String> b) {
+    }
+
     /** The method for a list of parameter kinds, or an error that names the method to add. */
     static Method method(List<String> kinds) {
         String name = String.join("_", kinds);

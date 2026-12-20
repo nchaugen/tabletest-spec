@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nchaugen/tabletest-spec/main/schema/report-suite.schema.json",
+  "title": "TableTest report format: the suite document",
+  "description": "The shape of a suite document, SPEC.md 5.2. The meaning of each key is in SPEC.md chapter 5.",
+  "type": "object",
+  "required": [
+    "className",
+    "slug",
+    "tableTests"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "className": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tableTests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "slug"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "methodName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
