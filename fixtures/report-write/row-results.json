@@ -86,7 +86,7 @@
     "input": ["Year", "2004"],
     "parameters": ["value"],
     "results": [
-      {"name": "2004", "outcome": "skipped", "message": "passed"}
+      {"name": "2004", "outcome": "skipped"}
     ],
     "expect": {
       "headers": [{"value": "Year", "roles": []}],

@@ -6,7 +6,7 @@
     "parameters": ["value", "value"],
     "results": [
       {"name": "Divisible by 4", "outcome": "passed"},
-      {"name": "Century", "outcome": "failed", "message": "passed"}
+      {"name": "Century", "outcome": "failed"}
     ],
     "expect": {
       "headers": [{"value": "Scenario", "roles": ["scenario"]}, {"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}],
@@ -26,9 +26,9 @@
     "input": ["Scenario | Year", "Leap | {2004, 2008, 2012}"],
     "parameters": ["value"],
     "results": [
-      {"name": "Leap (Year = 2004)", "outcome": "passed", "message": "passed"},
-      {"name": "Leap (Year = 2008)", "outcome": "passed", "message": "passed"},
-      {"name": "Leap (Year = 2012)", "outcome": "passed", "message": "passed"}
+      {"name": "Leap (Year = 2004)", "outcome": "passed"},
+      {"name": "Leap (Year = 2008)", "outcome": "passed"},
+      {"name": "Leap (Year = 2012)", "outcome": "passed"}
     ],
     "expect": {
       "headers": [{"value": "Scenario", "roles": ["scenario"]}, {"value": "Year", "roles": []}],
@@ -48,9 +48,9 @@
     "input": ["Scenario | Year", "Leap | {2004, 2008, 2012}"],
     "parameters": ["value"],
     "results": [
-      {"name": "Leap (Year = 2004)", "outcome": "passed", "message": "passed"},
-      {"name": "Leap (Year = 2008)", "outcome": "failed", "message": "passed"},
-      {"name": "Leap (Year = 2012)", "outcome": "passed", "message": "passed"}
+      {"name": "Leap (Year = 2004)", "outcome": "passed"},
+      {"name": "Leap (Year = 2008)", "outcome": "failed"},
+      {"name": "Leap (Year = 2012)", "outcome": "passed"}
     ],
     "expect": {
       "headers": [{"value": "Scenario", "roles": ["scenario"]}, {"value": "Year", "roles": []}],
@@ -70,9 +70,9 @@
     "input": ["Scenario | Year", "Leap | {2004, 2008, 2012}"],
     "parameters": ["value"],
     "results": [
-      {"name": "Leap (Year = 2004)", "outcome": "passed", "message": "passed"},
-      {"name": "Leap (Year = 2008)", "outcome": "skipped", "message": "passed"},
-      {"name": "Leap (Year = 2012)", "outcome": "passed", "message": "passed"}
+      {"name": "Leap (Year = 2004)", "outcome": "passed"},
+      {"name": "Leap (Year = 2008)", "outcome": "skipped"},
+      {"name": "Leap (Year = 2012)", "outcome": "passed"}
     ],
     "expect": {
       "headers": [{"value": "Scenario", "roles": ["scenario"]}, {"value": "Year", "roles": []}],
@@ -92,9 +92,9 @@
     "input": ["Scenario | Year", "Leap | {2004, 2008, 2012}"],
     "parameters": ["value"],
     "results": [
-      {"name": "Leap (Year = 2004)", "outcome": "skipped", "message": "passed"},
-      {"name": "Leap (Year = 2008)", "outcome": "failed", "message": "passed"},
-      {"name": "Leap (Year = 2012)", "outcome": "passed", "message": "passed"}
+      {"name": "Leap (Year = 2004)", "outcome": "skipped"},
+      {"name": "Leap (Year = 2008)", "outcome": "failed"},
+      {"name": "Leap (Year = 2012)", "outcome": "passed"}
     ],
     "expect": {
       "headers": [{"value": "Scenario", "roles": ["scenario"]}, {"value": "Year", "roles": []}],
