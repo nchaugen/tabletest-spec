@@ -33,6 +33,11 @@ array of cases. A case has these fields:
 header cell. `rows` holds one array for each data row, with the value of each
 cell. Every value is a value tree.
 
+`knownIssues` holds one entry for each data row with a known-issue marker, in row order. It
+is absent when the table has no marker. An entry has the number of the data row, from 1, and
+the reason, or `null` when the marker has none:
+`"knownIssues": [{"row": 2, "reason": "a five rounds down"}]`.
+
 A parse fixture states the result with the quotes removed: `'abc'` and `abc` both
 parse to `"abc"`. Quote preservation is a matter for the formatter fixtures.
 
@@ -59,6 +64,7 @@ keep the order of object members.
 | `blank-header` | A header cell is blank |
 | `malformed` | A row does not parse, for example an unclosed list |
 | `duplicate-key` | A map has the same key twice |
+| `misplaced-known-issue` | The line after a known-issue marker is not a data row |
 
 An implementation chooses its own error message. The fixtures check only the
 class.
@@ -103,6 +109,10 @@ them. An entry has these fields:
 |---|---|
 | `name` | The display name of the case, or `null` where `SPEC.md` leaves the name to the runner |
 | `arguments` | The value tree of each argument, in parameter order |
+| `knownIssue` | `{"reason": …}` when the row of the case has a known-issue marker, with `null` for a marker with no reason. Absent when the row has no marker |
+
+A run fixture does not state what the runner makes of a marked case that fails or passes
+(`SPEC.md` 3.9). Each implementation tests that itself.
 
 ### Run error classes
 
@@ -196,7 +206,7 @@ An entry of `results` has these fields:
 |---|---|---|
 | `name` | yes | The name that the test runner shows for the case. The writer takes it as given; the fixture does not test how a runner names a case |
 | `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped`. A writer whose runner has no known issues does not run a fixture with `known-issue` |
-| `message` | no | The message of the failure, the comment of the known issue, or the reason of the skip |
+| `message` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
 
 ```json
 {

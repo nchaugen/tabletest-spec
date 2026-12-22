@@ -28,10 +28,10 @@ class RunFixturesTest {
     }
 
     private static DynamicTest test(RunFixture fixture) {
-        return DynamicTest.dynamicTest(fixture.name(), () -> assertEquals(
+        return DynamicTest.dynamicTest(fixture.name(), () -> MarkerSupport.check(fixture.input(), () -> assertEquals(
             fixture.expect().toPrettyString(),
             JvmRun.resultOf(fixture.inputText(), fixture.parameters()).toPrettyString(),
             () -> "Rule '" + fixture.rule() + "', parameters " + fixture.parameters() + ", input " + fixture.input()
-        ));
+        )));
     }
 }

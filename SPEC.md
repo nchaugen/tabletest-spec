@@ -45,7 +45,8 @@ input with CRLF line endings gives the same table as input with LF line endings.
 
 A line that holds only whitespace, or nothing, is a blank line. A line whose first
 characters after any whitespace are `//` is a comment line. Blank lines and comment
-lines are not rows, and they can occur anywhere in the input.
+lines are not rows, and they can occur anywhere in the input. A comment line has no
+meaning, unless it marks a known issue ([1.9](#known-issue-markers)).
 
 `//` starts a comment only at the start of a line. Anywhere else, `//` is text in a
 cell. A quoted `'//'` at the start of a line is a value, not a comment.
@@ -93,6 +94,30 @@ many rows.
 
 The parse does not compare the number of cells in a data row with the number of
 header cells. A runner decides what a difference means (chapter 3).
+
+<a id="known-issue-markers"></a>
+### 1.9 Known-issue markers
+
+A comment line is a **known-issue marker** when its text after `//` and any whitespace is
+`@known-issue`, followed by whitespace or by the end of the line. Any other comment line,
+such as `// @known-issues` or `// see @known-issue`, is an ordinary comment.
+
+The text after the word, without the whitespace at its start and end, is the **reason**.
+The reason is optional.
+
+A marker marks the data row on the next line. The parse gives the marker and its reason
+with the row, and a runner decides what it means ([3.9](#known-issues)):
+
+```
+Scenario         | Value | Rounded?
+Below the middle | 12    | 10
+// @known-issue a five rounds down
+In the middle    | 15    | 20
+```
+
+An implementation refuses a marker when the next line is not a data row
+(`misplaced-known-issue`): it is the header row, a blank line, or a comment line, or there
+is no next line.
 
 ## 2. Cell values
 
@@ -329,6 +354,28 @@ A value set with no elements would give its row no test case. A runner refuses i
 
 A header that ends with `?` marks a column of expected results, by convention. The mark
 is for the reader and for reports. The runner treats the column like any other column.
+
+<a id="known-issues"></a>
+### 3.9 Known issues
+
+A marker ([1.9](#known-issue-markers)) states that its row fails because of a fault that is
+known. The runner runs the row. The marker covers each test case of the row, and each case
+has its own result:
+
+| The case | The result |
+|---|---|
+| Fails | A known issue. It does not fail the run |
+| Passes | A failure, so that the marker goes when the fault is fixed |
+| Is skipped | Skipped |
+| Has a cell that does not convert to the type of its parameter | A failure, because the test did not run |
+
+The error for a case that passes says that its row has a marker. When the row has a value
+set ([3.5](#value-sets)), the error also says to move the passing values to a row of their
+own.
+
+How a runner shows a known issue is its choice. A test framework with no result for an
+expected failure can show the case as skipped. A failure outside the call of the test
+function, such as in a teardown, can stay a failure.
 
 ## 4. Formatting
 
@@ -568,16 +615,16 @@ runner made the cases ([3.5](#value-sets)).
 | `passed` | yes | `true` when the case passed, `false` otherwise |
 | `status` | no | `passed`, `failed`, `known-issue` or `skipped`. When absent, the status is `passed` or `failed` as `passed` says |
 | `displayName` | yes | The name that the test runner shows for the case |
-| `errorMessage` | no | The message of the failure, the comment of the known issue, or the reason of the skip |
+| `errorMessage` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
 
 A case is **skipped** when the runner did not run it to its end and reports no failure: a
 disabled test, or a test that a condition stops. A skipped case has `passed: false` and
 `status: skipped`.
 
-A case has a **known issue** when it failed, its test states that failure as known, and the
-runner reports no other failure of the case. Such a case has `passed: false` and
-`status: known-issue`. A runner in which a test cannot state a known failure never gives this
-status.
+A case has a **known issue** when it failed, its row ([3.9](#known-issues)) or its test
+states that failure as known, and the runner reports no other failure of the case. Such a
+case has `passed: false` and `status: known-issue`. When the known issue has no reason,
+`errorMessage` can hold the message of the failure.
 
 A writer does not write a `status` that disagrees with `passed`.
 
