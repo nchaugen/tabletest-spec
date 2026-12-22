@@ -195,8 +195,8 @@ An entry of `results` has these fields:
 | Field | Required | Content |
 |---|---|---|
 | `name` | yes | The name that the test runner shows for the case. The writer takes it as given; the fixture does not test how a runner names a case |
-| `outcome` | yes | `passed`, `failed` or `skipped` |
-| `message` | no | The message of the failure, or the reason of the skip |
+| `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped`. A writer whose runner has no known issues does not run a fixture with `known-issue` |
+| `message` | no | The message of the failure, the comment of the known issue, or the reason of the skip |
 
 ```json
 {
@@ -270,7 +270,7 @@ each folder; the fixtures do not state them. An entry has these fields:
 | `kind` | `suite` or `table` |
 | `id` | The identity: `className` for a suite, `className#methodName` for a table, or `null` for a table with no `methodName` |
 | `title` | The title, or `null` where the document has none and the title is the reader's choice |
-| `status` | `passed`, `failed`, `skipped` or `none` (`SPEC.md` 5.8) |
+| `status` | `passed`, `failed`, `known-issue`, `skipped` or `none` (`SPEC.md` 5.8) |
 | `variant` | The `variant` of the table. Absent when the entry has none |
 
 ### Report error classes

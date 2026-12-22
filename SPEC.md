@@ -553,8 +553,8 @@ goes with, for example null.
 
 A test can declare a role that this chapter does not define. Such a role is a name in lower
 case with `-` between its words. The names `scenario`, `expectation`, `value-set`, `passed`,
-`failed`, `skipped`, `lines`, `named-lines`, `tree` and `numbered` have the meanings of this
-chapter, and a test cannot declare another meaning for them.
+`failed`, `known-issue`, `skipped`, `lines`, `named-lines`, `tree` and `numbered` have the
+meanings of this chapter, and a test cannot declare another meaning for them.
 
 <a id="row-results"></a>
 ### 5.8 Row results
@@ -566,19 +566,26 @@ runner made the cases ([3.5](#value-sets)).
 |---|---|---|
 | `rowIndex` | yes | The position of the case in the run of its table, from 1. It is unique in the document. It is not the number of a data row |
 | `passed` | yes | `true` when the case passed, `false` otherwise |
-| `status` | no | `passed`, `failed` or `skipped`. When absent, the status is `passed` or `failed` as `passed` says |
+| `status` | no | `passed`, `failed`, `known-issue` or `skipped`. When absent, the status is `passed` or `failed` as `passed` says |
 | `displayName` | yes | The name that the test runner shows for the case |
-| `errorMessage` | no | The message of the failure, or the reason of the skip |
+| `errorMessage` | no | The message of the failure, the comment of the known issue, or the reason of the skip |
 
 A case is **skipped** when the runner did not run it to its end and reports no failure: a
 disabled test, or a test that a condition stops. A skipped case has `passed: false` and
-`status: skipped`. A writer does not write a `status` that disagrees with `passed`.
+`status: skipped`.
+
+A case has a **known issue** when it failed, its test states that failure as known, and the
+runner reports no other failure of the case. Such a case has `passed: false` and
+`status: known-issue`. A runner in which a test cannot state a known failure never gives this
+status.
+
+A writer does not write a `status` that disagrees with `passed`.
 
 A reader takes the status of a table from its row results, not from the result roles
 ([5.9](#result-roles)). The status is the first of these that applies: `failed` when a
-result failed, `skipped` when a result was skipped, `passed` when the table has a result,
-and `none` when it has no result. The status of a suite follows the same order over the
-results of all its tables.
+result failed, `known-issue` when a result has a known issue, `skipped` when a result was
+skipped, `passed` when the table has a result, and `none` when it has no result. The status
+of a suite follows the same order over the results of all its tables.
 
 `displayName` is text for a person. Each runner has its own form ([3.4](#scenario-names)),
 and a reader does not take it apart.
@@ -592,6 +599,7 @@ cell has it. A row has at most one result role, the first of these that applies:
 | Role | The row |
 |---|---|
 | `failed` | A test case of the row failed |
+| `known-issue` | A test case of the row has a known issue |
 | `skipped` | A test case of the row was skipped |
 | `passed` | Every test case of the row passed |
 

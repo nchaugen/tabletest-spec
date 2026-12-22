@@ -26,7 +26,7 @@ record ReportWriteFixture(
 
     /** The outcome of one test case: the name the runner gives it, and how it ended. */
     record Result(String name, String outcome, Optional<String> message) {
-        private static final Set<String> OUTCOMES = Set.of("passed", "failed", "skipped");
+        private static final Set<String> OUTCOMES = Set.of("passed", "failed", "known-issue", "skipped");
 
         static Result parse(JsonNode node) {
             String outcome = required(node, "outcome").asText();

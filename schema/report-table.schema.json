@@ -157,6 +157,7 @@
           "enum": [
             "passed",
             "failed",
+            "known-issue",
             "skipped"
           ]
         },
@@ -196,6 +197,7 @@
               "status": {
                 "enum": [
                   "failed",
+                  "known-issue",
                   "skipped"
                 ]
               }
