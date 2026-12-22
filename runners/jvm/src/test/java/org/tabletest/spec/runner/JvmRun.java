@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.params.provider.Arguments;
-import org.tabletest.junit.TableTestArgumentsProvider;
+import org.tabletest.junit.RunCases;
+import org.tabletest.junit.RunCases.RunCase;
 import org.tabletest.junit.TableTestException;
 import org.tabletest.parser.TableTestParseException;
 
@@ -25,9 +26,7 @@ final class JvmRun {
     /** The cases result, or the error result, for the table text and the parameter kinds. */
     static JsonNode resultOf(String tableText, List<String> parameterKinds) {
         try {
-            List<? extends Arguments> cases = TableTestArgumentsProvider
-                .provideArgumentsForInput(Shapes.method(parameterKinds), tableText)
-                .toList();
+            List<RunCase> cases = RunCases.of(Shapes.method(parameterKinds), tableText);
             ObjectNode result = JSON.objectNode();
             result.set("cases", cases.stream()
                 .map(JvmRun::caseOf)
@@ -40,7 +39,8 @@ final class JvmRun {
         }
     }
 
-    private static JsonNode caseOf(Arguments arguments) {
+    private static JsonNode caseOf(RunCase runCase) {
+        Arguments arguments = runCase.arguments();
         ObjectNode testCase = JSON.objectNode();
         if (arguments instanceof Arguments.ArgumentSet argumentSet) {
             testCase.put("name", argumentSet.getName());
@@ -48,6 +48,8 @@ final class JvmRun {
             testCase.putNull("name");
         }
         testCase.set("arguments", ValueTree.ofAll(Arrays.asList(arguments.get())));
+        runCase.knownIssue().ifPresent(knownIssue ->
+            testCase.putObject("knownIssue").put("reason", knownIssue.reason().orElse(null)));
         return testCase;
     }
 }

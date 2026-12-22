@@ -36,12 +36,12 @@ class FormatFixturesTest {
     private static DynamicTest test(FormatFixture fixture) {
         return DynamicTest.dynamicTest(fixture.name(), () -> {
             String formatted = FORMATTER.format(fixture.inputText(), "", Config.NO_INDENT);
-            MarkerSupport.check(fixture.input(), () -> assertAll(
+            assertAll(
                 () -> assertEquals(fixture.expectedText(), formatted,
                     () -> "Rule '" + fixture.rule() + "', input " + fixture.input()),
                 () -> assertEquals(withoutWhitespace(fixture.inputText()), withoutWhitespace(formatted),
                     "SPEC 4.1: formatting changed more than whitespace")
-            ));
+            );
         });
     }
 

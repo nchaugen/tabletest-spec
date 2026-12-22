@@ -31,9 +31,8 @@ every implementation must pass, and the JSON Schemas of the report files.
 
 ## Run the fixtures against the JVM parser
 
-The runner uses the `tabletest-parser` version in your local Maven repository.
-Install it from the `tabletest` repo first (`mvn install -pl tabletest-parser`),
-then:
+The runner uses the `tabletest-parser` and `tabletest-junit` versions in your local Maven
+repository. Install them from the `tabletest` repo first (`mvn install`), then:
 
 ```sh
 mvn -f runners/jvm/pom.xml test

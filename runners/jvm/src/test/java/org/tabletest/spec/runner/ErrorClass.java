@@ -11,6 +11,7 @@ enum ErrorClass {
     BLANK_HEADER("blank-header", "Header cell in column"),
     MALFORMED("malformed", "Failed to parse", "Cannot collect null values", "Must have an even number"),
     DUPLICATE_KEY("duplicate-key", "Duplicate key"),
+    MISPLACED_KNOWN_ISSUE("misplaced-known-issue", "`//"),
     COLUMN_COUNT("column-count", "There are fewer parameters"),
     ROW_WIDTH("row-width", "Data row"),
     EMPTY_VALUE_SET("empty-value-set", "Empty value set");

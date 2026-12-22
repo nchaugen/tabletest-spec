@@ -28,10 +28,10 @@ class ParseFixturesTest {
     }
 
     private static DynamicTest test(ParseFixture fixture) {
-        return DynamicTest.dynamicTest(fixture.name(), () -> MarkerSupport.check(fixture.input(), () -> assertEquals(
+        return DynamicTest.dynamicTest(fixture.name(), () -> assertEquals(
             fixture.expect().toPrettyString(),
             JvmParse.resultOf(fixture.inputText()).toPrettyString(),
             () -> "Rule '" + fixture.rule() + "', input " + fixture.input()
-        )));
+        ));
     }
 }
