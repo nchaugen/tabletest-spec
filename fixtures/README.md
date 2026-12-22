@@ -205,7 +205,7 @@ An entry of `results` has these fields:
 | Field | Required | Content |
 |---|---|---|
 | `name` | yes | The name that the test runner shows for the case. The writer takes it as given; the fixture does not test how a runner names a case |
-| `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped`. A writer whose runner has no known issues does not run a fixture with `known-issue` |
+| `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped` |
 | `message` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
 
 ```json
