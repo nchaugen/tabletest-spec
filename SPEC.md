@@ -623,13 +623,16 @@ same name gives the same address from every writer.
    `parsesXMLInput` gives `parses-XML-Input`.
 2. **Fold to ASCII.** Apply Unicode normalisation form NFKD and make the text lower case.
    Then write `ß` as `ss`, `æ` as `ae`, `œ` as `oe`, `ø` as `o`, `ł` as `l`, `đ` and `ð` as
-   `d`, and `þ` as `th`. Remove every character that is not ASCII. Replace each run of
-   characters other than `a` to `z`, `0` to `9` and `_` with one `-`, and remove `-` from
-   the start and the end.
-3. **Keep the script of the name** when the result of step 2 has no letter. Take the words
-   of step 1 again, make them lower case, and apply normalisation form NFKC. Replace each
-   run of characters that are not letters, marks, numbers (Unicode categories L, M and N) or
-   `_` with one `-`, and remove `-` from the start and the end.
+   `d`, `ħ` as `h`, `ı` as `i`, `ŧ` as `t`, and `þ` as `th`. Remove every character that is
+   not ASCII. Replace each run of characters other than `a` to `z`, `0` to `9` and `_` with
+   one `-`, and remove `-` from the start and the end.
+3. **Keep the script of the name** when step 2 removed a letter (Unicode category L), or
+   when its result has no letter. So a slug never loses a letter of the name: `HTTP запрос`
+   gives `http-запрос`, not `http`. Take the words of step 1 again, make them lower case,
+   and apply normalisation form NFKC. Then make the text lower case and apply NFKC once
+   more, because a symbol such as `™` becomes upper-case letters. Replace each run of
+   characters that are not letters, marks, numbers (Unicode categories L, M and N) or `_`
+   with one `-`, and remove `-` from the start and the end.
 4. **Take a hash** when the result of step 3 is empty: `unnamed-` and eight hexadecimal
    digits in lower case. The digits are the hash of the name as a 32-bit integer: start at
    0, and for each UTF-16 code unit of the name multiply by 31 and add the code unit,
