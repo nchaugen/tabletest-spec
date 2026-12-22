@@ -62,10 +62,34 @@
     "expect": {"headers": ["a"], "rows": [["1"]]}
   },
   {
-    "name": "A colon after the word makes a comment",
+    "name": "A colon after the word",
     "rule": "known-issue-markers",
     "input": ["a", "// @known-issue: late", "1"],
-    "expect": {"headers": ["a"], "rows": [["1"]]}
+    "expect": {"headers": ["a"], "rows": [["1"]], "knownIssues": [{"row": 1, "reason": "late"}]}
+  },
+  {
+    "name": "A colon with no space after it",
+    "rule": "known-issue-markers",
+    "input": ["a", "//@known-issue:late", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]], "knownIssues": [{"row": 1, "reason": "late"}]}
+  },
+  {
+    "name": "A colon with no reason",
+    "rule": "known-issue-markers",
+    "input": ["a", "// @known-issue: ", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]], "knownIssues": [{"row": 1, "reason": null}]}
+  },
+  {
+    "name": "A colon later in the line belongs to the reason",
+    "rule": "known-issue-markers",
+    "input": ["a", "// @known-issue late: see the bus rule", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]], "knownIssues": [{"row": 1, "reason": "late: see the bus rule"}]}
+  },
+  {
+    "name": "A second colon belongs to the reason",
+    "rule": "known-issue-markers",
+    "input": ["a", "// @known-issue:: late", "1"],
+    "expect": {"headers": ["a"], "rows": [["1"]], "knownIssues": [{"row": 1, "reason": ": late"}]}
   },
   {
     "name": "The word in another case is a comment",

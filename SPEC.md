@@ -99,11 +99,11 @@ header cells. A runner decides what a difference means (chapter 3).
 ### 1.9 Known-issue markers
 
 A comment line is a **known-issue marker** when its text after `//` and any whitespace is
-`@known-issue`, followed by whitespace or by the end of the line. Any other comment line,
-such as `// @known-issues` or `// see @known-issue`, is an ordinary comment.
+`@known-issue`, followed by `:`, by whitespace, or by the end of the line. Any other comment
+line, such as `// @known-issues` or `// see @known-issue`, is an ordinary comment.
 
-The text after the word, without the whitespace at its start and end, is the **reason**.
-The reason is optional.
+The rest of the line is the **reason**, without a `:` directly after the word, and without
+the whitespace at its start and end. The reason is optional, and so is the `:`.
 
 A marker marks the data row on the next line. The parse gives the marker and its reason
 with the row, and a runner decides what it means ([3.9](#known-issues)):
@@ -111,7 +111,7 @@ with the row, and a runner decides what it means ([3.9](#known-issues)):
 ```
 Scenario         | Value | Rounded?
 Below the middle | 12    | 10
-// @known-issue a five rounds down
+// @known-issue: a five rounds down
 In the middle    | 15    | 20
 ```
 
