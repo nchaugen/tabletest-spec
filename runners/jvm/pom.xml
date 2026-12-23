@@ -13,11 +13,11 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
-        <!-- The two modules of the tabletest repo carry different snapshot versions. -->
-        <tabletest.version>1.3.1-SNAPSHOT</tabletest.version>
-        <tabletest-junit.version>1.2.4-SNAPSHOT</tabletest-junit.version>
+        <!-- The two modules of the tabletest repo carry different versions. -->
+        <tabletest.version>1.4.0</tabletest.version>
+        <tabletest-junit.version>1.3.0</tabletest-junit.version>
         <!-- The formatter brings its own parser version; the direct parser dependency above wins. -->
-        <tabletest-formatter.version>1.1.4-SNAPSHOT</tabletest-formatter.version>
+        <tabletest-formatter.version>1.1.5-SNAPSHOT</tabletest-formatter.version>
         <fixtures.root>${project.basedir}/../../fixtures</fixtures.root>
         <spec.file>${project.basedir}/../../SPEC.md</spec.file>
         <schema.root>${project.basedir}/../../schema</schema.root>
