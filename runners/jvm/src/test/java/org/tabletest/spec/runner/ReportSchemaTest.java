@@ -50,6 +50,36 @@ class ReportSchemaTest {
     }
 
     @Test
+    void shouldRefuseAnActualValueWithoutTheExpectedValue() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "actual": "1"}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
+    void shouldRefuseTheValuesOfAFailureOnAPassedCase() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": true, "displayName": "a", "expected": "1", "actual": "2"}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
+    void shouldRefuseAnExpectedValueThatIsNotText() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "expected": 1, "actual": "2"}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
     void shouldRefuseACellValueThatIsNotAValueTree() throws Exception {
         JsonNode document = JSON.readTree("""
             {"headers": [{"value": 1}], "rows": []}

@@ -47,7 +47,7 @@ class ReportWriteInputTest {
                 () -> assertEquals(
                     rowResultsOf(fixture.results().orElse(List.of())),
                     expect.get("rowResults"),
-                    "One row result for each result, with its name, its outcome and its message"),
+                    "One row result for each result, with its name, its outcome, its message and its values"),
                 () -> fixture.results().ifPresent(results -> assertEquals(
                     JvmRun.resultOf(fixture.inputText(), fixture.parameters()).get("cases").size(),
                     results.size(),
@@ -70,6 +70,10 @@ class ReportWriteInputTest {
         rowResult.put("status", result.outcome());
         rowResult.put("displayName", result.name());
         result.message().ifPresent(message -> rowResult.put("errorMessage", message));
+        result.failure().ifPresent(compared -> {
+            rowResult.set("expected", compared.expected());
+            rowResult.set("actual", compared.actual());
+        });
         return rowResult;
     }
 

@@ -166,9 +166,49 @@
         },
         "errorMessage": {
           "type": "string"
+        },
+        "expected": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actual": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
+      "dependentRequired": {
+        "expected": [
+          "actual"
+        ],
+        "actual": [
+          "expected"
+        ]
+      },
       "allOf": [
+        {
+          "if": {
+            "required": [
+              "expected"
+            ]
+          },
+          "then": {
+            "properties": {
+              "passed": {
+                "const": false
+              },
+              "status": {
+                "enum": [
+                  "failed",
+                  "known-issue"
+                ]
+              }
+            }
+          }
+        },
         {
           "if": {
             "required": [

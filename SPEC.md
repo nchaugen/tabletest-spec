@@ -616,6 +616,8 @@ runner made the cases ([3.5](#value-sets)).
 | `status` | no | `passed`, `failed`, `known-issue` or `skipped`. When absent, the status is `passed` or `failed` as `passed` says |
 | `displayName` | yes | The name that the test runner shows for the case |
 | `errorMessage` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
+| `expected` | no | The value that the failed assertion expected, as text, or null |
+| `actual` | no | The value that the failed assertion got, as text, or null |
 
 A case is **skipped** when the runner did not run it to its end and reports no failure: a
 disabled test, or a test that a condition stops. A skipped case has `passed: false` and
@@ -627,6 +629,16 @@ case has `passed: false` and `status: known-issue`. When the known issue has no 
 `errorMessage` can hold the message of the failure.
 
 A writer does not write a `status` that disagrees with `passed`.
+
+`expected` and `actual` are the two values that the assertion compared, when the failure
+states them apart from its message. A result has both keys or neither, and only a case that
+failed or has a known issue has them. Each is the text that the assertion library gives for
+the value, so the same value can have another text in another library: `a` or `"a"`. A value
+that is null is null, not the text `null`.
+
+A reader does not take `actual` as the result for an expectation column without a check. An
+assertion can compare a part of a value, or a value that no column has. When `expected` is
+the value of an expectation cell of the row, `actual` is what the code gave in its place.
 
 A reader takes the status of a table from its row results, not from the result roles
 ([5.9](#result-roles)). The status is the first of these that applies: `failed` when a

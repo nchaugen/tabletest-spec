@@ -24,8 +24,11 @@ record ReportWriteFixture(
     JsonNode expect
 ) {
 
-    /** The outcome of one test case: the name the runner gives it, and how it ended. */
-    record Result(String name, String outcome, Optional<String> message) {
+    /**
+     * The outcome of one test case: the name the runner gives it, and how it ended. The failure has
+     * the texts of the two values that the assertion compared, where it states them.
+     */
+    record Result(String name, String outcome, Optional<String> message, Optional<Compared> failure) {
         private static final Set<String> OUTCOMES = Set.of("passed", "failed", "known-issue", "skipped");
 
         static Result parse(JsonNode node) {
@@ -36,8 +39,19 @@ record ReportWriteFixture(
             return new Result(
                 required(node, "name").asText(),
                 outcome,
-                Optional.ofNullable(node.get("message")).map(JsonNode::asText)
+                Optional.ofNullable(node.get("message")).map(JsonNode::asText),
+                node.has("expected") || node.has("actual") ? Optional.of(Compared.parse(node)) : Optional.empty()
             );
+        }
+    }
+
+    /** The two values that a failed assertion compared, each a text or JSON null. */
+    record Compared(JsonNode expected, JsonNode actual) {
+        static Compared parse(JsonNode node) {
+            if (!node.has("expected") || !node.has("actual")) {
+                throw new IllegalArgumentException("A result has both 'expected' and 'actual', or neither: " + node);
+            }
+            return new Compared(node.get("expected"), node.get("actual"));
         }
     }
 

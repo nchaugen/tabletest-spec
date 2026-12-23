@@ -207,6 +207,7 @@ An entry of `results` has these fields:
 | `name` | yes | The name that the test runner shows for the case. The writer takes it as given; the fixture does not test how a runner names a case |
 | `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped` |
 | `message` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
+| `expected`, `actual` | no | The two values that the failed assertion compared, each a text or null. A result has both or neither |
 
 ```json
 {
