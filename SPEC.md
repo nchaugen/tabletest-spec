@@ -504,7 +504,7 @@ and the nesting of the folders; they carry no meaning.
 | `slug` | yes | The slug of the suite |
 | `title` | no | The name a report shows for the suite |
 | `description` | no | Text about the suite |
-| `tableTests` | yes | One entry for each table of the suite. The order carries no meaning |
+| `tableTests` | yes | One entry for each table of the suite. The order of the list carries no meaning; `position` states the order of the tables |
 
 An entry of `tableTests` has these keys:
 
@@ -515,6 +515,7 @@ An entry of `tableTests` has these keys:
 | `methodName` | no | The name of the test function |
 | `title` | no | The name a report shows for the table |
 | `variant` | no | What tells apart the tables of one test function, when it has more than one |
+| `position` | no | The place of the table among the tables of the suite, a whole number from 1 |
 
 The parts of `className` before the last `.` place the suite in a report: a package in Java,
 a module and its folders in Swift. The last part names the suite. A `$` in the last part
@@ -522,6 +523,11 @@ separates a nested suite from the suite that holds it.
 
 The identity of a table is `className`, `#`, and `methodName`. It stays the same when a title
 changes. Two tables of one suite with the same `methodName` have different `variant` values.
+
+`position` gives the order in which the source code of the suite holds the tables: the table
+with the lower number comes first. The numbers of a suite are different, and there can be
+gaps between them. A writer that does not know the order of the source leaves the key out of
+every entry of the suite. The order of tables with no `position` is the reader's choice.
 
 A reader ignores a document that lacks one of the required keys of a suite document. Such a
 file is not a suite file.

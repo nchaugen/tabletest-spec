@@ -53,6 +53,10 @@
           },
           "variant": {
             "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

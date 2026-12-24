@@ -97,6 +97,23 @@ class ReportSchemaTest {
         assertNotEquals(List.of(), ReportSchemas.suiteProblems(document));
     }
 
+    @Test
+    void shouldRefuseAPositionBelowOne() throws Exception {
+        assertNotEquals(List.of(), ReportSchemas.suiteProblems(suiteWithTableAt("0")));
+    }
+
+    @Test
+    void shouldRefuseAPositionThatIsNotAWholeNumber() throws Exception {
+        assertNotEquals(List.of(), ReportSchemas.suiteProblems(suiteWithTableAt("\"first\"")));
+    }
+
+    private static JsonNode suiteWithTableAt(String position) throws Exception {
+        return JSON.readTree("""
+            {"className": "org.example.YearTest", "slug": "year-test",
+             "tableTests": [{"path": "TABLETEST-a.yaml", "slug": "a", "position": %s}]}
+            """.formatted(position));
+    }
+
     private static DynamicContainer readContainer(Path file) {
         return DynamicContainer.dynamicContainer(
             file.getFileName().toString(),
