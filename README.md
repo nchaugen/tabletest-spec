@@ -5,7 +5,20 @@ programming language, and the report format: the files that record a run of
 the tables. It holds the specification text, the conformance fixtures that
 every implementation must pass, and the JSON Schemas of the report files.
 
-**Status:** draft 0.1.
+**Version:** 0.1.0.
+
+## Versions
+
+A version of the specification is a tag of this repository, such as `0.1.0`. One tag covers
+the text, the fixtures and the schemas.
+
+- The versions follow [semantic versioning](https://semver.org). Below 1.0.0, a new minor
+  version can change a rule: an implementation that passes one minor version can fail the next.
+- The report format has a version of its own, `formatVersion` in a report file
+  ([SPEC.md 5.10](SPEC.md#format-version)). A new version of the specification does not change
+  it, unless a reader of the report format would read a file wrongly.
+- An implementation holds a copy of the fixtures of one version, and names that version beside
+  the copy.
 
 ## Layout
 

@@ -1,6 +1,6 @@
 # The TableTest format
 
-**Version:** draft 0.1 · **Status:** not published
+**Version:** 0.1.0
 
 TableTest is a format for tables of test data in plain text. A test framework reads
 a table and runs one test for each data row. This document defines the format
