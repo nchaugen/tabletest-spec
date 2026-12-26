@@ -178,6 +178,13 @@
             "string",
             "null"
           ]
+        },
+        "expectedColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actualValue": {
+          "$ref": "#/$defs/value"
         }
       },
       "dependentRequired": {
@@ -186,6 +193,14 @@
         ],
         "actual": [
           "expected"
+        ],
+        "expectedColumn": [
+          "actualValue",
+          "expected",
+          "actual"
+        ],
+        "actualValue": [
+          "expectedColumn"
         ]
       },
       "allOf": [

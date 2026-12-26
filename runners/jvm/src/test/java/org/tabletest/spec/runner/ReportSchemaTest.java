@@ -80,6 +80,49 @@ class ReportSchemaTest {
     }
 
     @Test
+    void shouldRefuseTheColumnOfAFailureWithoutTheValueThatTheCodeGave() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "expected": "1", "actual": "2",
+                             "expectedColumn": 1}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
+    void shouldRefuseTheColumnOfAFailureWithoutTheValuesOfTheFailure() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "expectedColumn": 1, "actualValue": "2"}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
+    void shouldRefuseAColumnBeforeTheFirstColumn() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "expected": "1", "actual": "2",
+                             "expectedColumn": 0, "actualValue": "2"}]}
+            """);
+
+        assertNotEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
+    void shouldTakeNullAsTheValueThatTheCodeGave() throws Exception {
+        JsonNode document = JSON.readTree("""
+            {"headers": [{"value": "a"}], "rows": [],
+             "rowResults": [{"rowIndex": 1, "passed": false, "displayName": "a", "expected": "1", "actual": null,
+                             "expectedColumn": 1, "actualValue": null}]}
+            """);
+
+        assertEquals(List.of(), ReportSchemas.tableProblems(document));
+    }
+
+    @Test
     void shouldRefuseACellValueThatIsNotAValueTree() throws Exception {
         JsonNode document = JSON.readTree("""
             {"headers": [{"value": 1}], "rows": []}

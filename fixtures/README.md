@@ -208,6 +208,7 @@ An entry of `results` has these fields:
 | `outcome` | yes | `passed`, `failed`, `known-issue` or `skipped` |
 | `message` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
 | `expected`, `actual` | no | The two values that the failed assertion compared, each a text or null. A result has both or neither |
+| `expectedColumn`, `actualValue` | no | The position of the column that the failure is about, from 1, and the value that the code gave in its place, as a value tree. A result has both or neither, and only with `expected` and `actual`. The writer takes them as given; the fixture does not test how a writer finds the column |
 
 ```json
 {

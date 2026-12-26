@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static org.tabletest.spec.runner.FixtureCases.required;
@@ -26,7 +27,8 @@ record ReportWriteFixture(
 
     /**
      * The outcome of one test case: the name the runner gives it, and how it ended. The failure has
-     * the texts of the two values that the assertion compared, where it states them.
+     * the texts of the two values that the assertion compared, where it states them, and the cell
+     * that it is about, where the writer knows it.
      */
     record Result(String name, String outcome, Optional<String> message, Optional<Compared> failure) {
         private static final Set<String> OUTCOMES = Set.of("passed", "failed", "known-issue", "skipped");
@@ -40,18 +42,35 @@ record ReportWriteFixture(
                 required(node, "name").asText(),
                 outcome,
                 Optional.ofNullable(node.get("message")).map(JsonNode::asText),
-                node.has("expected") || node.has("actual") ? Optional.of(Compared.parse(node)) : Optional.empty()
+                Stream.of("expected", "actual", "expectedColumn", "actualValue").anyMatch(node::has)
+                    ? Optional.of(Compared.parse(node))
+                    : Optional.empty()
             );
         }
     }
 
     /** The two values that a failed assertion compared, each a text or JSON null. */
-    record Compared(JsonNode expected, JsonNode actual) {
+    record Compared(JsonNode expected, JsonNode actual, Optional<Cell> cell) {
         static Compared parse(JsonNode node) {
             if (!node.has("expected") || !node.has("actual")) {
                 throw new IllegalArgumentException("A result has both 'expected' and 'actual', or neither: " + node);
             }
-            return new Compared(node.get("expected"), node.get("actual"));
+            return new Compared(
+                node.get("expected"),
+                node.get("actual"),
+                node.has("expectedColumn") || node.has("actualValue") ? Optional.of(Cell.parse(node)) : Optional.empty()
+            );
+        }
+    }
+
+    /** The cell that a failure is about: the position of its column, and the value tree that the code gave in its place. */
+    record Cell(JsonNode expectedColumn, JsonNode actualValue) {
+        static Cell parse(JsonNode node) {
+            if (!node.has("expectedColumn") || !node.has("actualValue")) {
+                throw new IllegalArgumentException(
+                    "A result has both 'expectedColumn' and 'actualValue', or neither: " + node);
+            }
+            return new Cell(node.get("expectedColumn"), node.get("actualValue"));
         }
     }
 

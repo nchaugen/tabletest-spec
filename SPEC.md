@@ -1,6 +1,6 @@
 # The TableTest format
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 TableTest is a format for tables of test data in plain text. A test framework reads
 a table and runs one test for each data row. This document defines the format
@@ -624,6 +624,8 @@ runner made the cases ([3.5](#value-sets)).
 | `errorMessage` | no | The message of the failure, the reason of the known issue, or the reason of the skip |
 | `expected` | no | The value that the failed assertion expected, as text, or null |
 | `actual` | no | The value that the failed assertion got, as text, or null |
+| `expectedColumn` | no | The position, from 1, of the column whose cell holds the value that the failed assertion expected |
+| `actualValue` | no | The value that the code gave in place of that cell, as a cell value ([5.5](#report-cell-values)) |
 
 A case is **skipped** when the runner did not run it to its end and reports no failure: a
 disabled test, or a test that a condition stops. A skipped case has `passed: false` and
@@ -642,9 +644,25 @@ failed or has a known issue has them. Each is the text that the assertion librar
 the value, so the same value can have another text in another library: `a` or `"a"`. A value
 that is null is null, not the text `null`.
 
-A reader does not take `actual` as the result for an expectation column without a check. An
-assertion can compare a part of a value, or a value that no column has. When `expected` is
-the value of an expectation cell of the row, `actual` is what the code gave in its place.
+`expectedColumn` and `actualValue` say which cell the failure is about. `expectedColumn` is the
+position of a column in `headers`, from 1, and the scenario column counts. The assertion
+expected the value that the test case has in that column, and `actualValue` is the value that
+the code gave in its place. A result has both keys or neither, and only together with
+`expected` and `actual`.
+
+`actualValue` is a cell value, not the text of the assertion library. The writer writes the
+value as a cell of the table would hold it: a string has no quotes, and a collection is a list,
+a set or a map. A value that is null is null. Where the writer cannot write the value in this
+way, `actualValue` is the text of the value.
+
+A writer writes the two keys only when it knows the column. An assertion can compare a part of
+a value, or a value that no column has, and its result then has neither key. The mark of an
+expectation column ([3.8](#expectation-columns)) is a convention, so the column that a failure
+is about need not have the role `expectation`.
+
+A reader takes the result for a column from these two keys alone. It does not find the column
+from `expected`, and it does not compare `actual` with a cell: the two are text for a person,
+and each assertion library writes a value in its own way.
 
 A reader takes the status of a table from its row results, not from the result roles
 ([5.9](#result-roles)). The status is the first of these that applies: `failed` when a

@@ -48,6 +48,10 @@ class ReportWriteInputTest {
                     rowResultsOf(fixture.results().orElse(List.of())),
                     expect.get("rowResults"),
                     "One row result for each result, with its name, its outcome, its message and its values"),
+                () -> assertEquals(
+                    List.of(),
+                    columnsOutsideTheTable(fixture.results().orElse(List.of()), expect.get("headers").size()),
+                    "The column of a failure is a column of the table"),
                 () -> fixture.results().ifPresent(results -> assertEquals(
                     JvmRun.resultOf(fixture.inputText(), fixture.parameters()).get("cases").size(),
                     results.size(),
@@ -73,8 +77,20 @@ class ReportWriteInputTest {
         result.failure().ifPresent(compared -> {
             rowResult.set("expected", compared.expected());
             rowResult.set("actual", compared.actual());
+            compared.cell().ifPresent(cell -> {
+                rowResult.set("expectedColumn", cell.expectedColumn());
+                rowResult.set("actualValue", cell.actualValue());
+            });
         });
         return rowResult;
+    }
+
+    private static List<Integer> columnsOutsideTheTable(List<ReportWriteFixture.Result> results, int columns) {
+        return results.stream()
+            .flatMap(result -> result.failure().flatMap(ReportWriteFixture.Compared::cell).stream())
+            .map(cell -> cell.expectedColumn().asInt())
+            .filter(column -> column < 1 || column > columns)
+            .toList();
     }
 
     private static ArrayNode rowValues(JsonNode rows) {
