@@ -5,7 +5,7 @@ programming language, and the report format: the files that record a run of
 the tables. It holds the specification text, the conformance fixtures that
 every implementation must pass, and the JSON Schemas of the report files.
 
-**Version:** 0.1.0.
+**Version:** 0.2.0.
 
 ## Versions
 
